@@ -1,0 +1,45 @@
+version: '3.9'
+
+services:
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:8080:80"
+    networks:
+      - appnet
+    depends_on:
+      - api
+    environment:
+      - API_URL=http://api:5000
+
+  api:
+    build: ./api
+    ports:
+      - "127.0.0.1:5000:5000"
+    networks:
+      - appnet
+    depends_on:
+      - db
+    environment:
+      - DB_HOST=db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=nouveauSecret
+      - POSTGRES_DB=postgres
+
+  db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      - POSTGRES_PASSWORD=nouveauSecret
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - appnet
+
+networks:
+  appnet:
+    driver: bridge
+
+volumes:
+  pgdata:
+    driver: local
